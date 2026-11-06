@@ -25,9 +25,15 @@ This theme needs the [Better Trading extension](https://github.com/Vali-98/bette
 
 The bridge lets Stylus theme the extension's panel. Both themes are optional and can be managed or removed in their respective extensions.
 
+## Better Trading settings
+
+Install `better-trading-compact.user.css` as **UserCSS**, then click the gear next to **Better Trading Compact Dark** in the Stylus popup or manager. The menu includes sidebar transparency, text and accent colors, bookmark and folder backgrounds, button colors, a font dropdown (bundled JetBrains Mono, Reddit Sans, Reddit Mono), and text size. The muted defaults remain unchanged. Fonts are embedded under the SIL Open Font License; licenses are in `assets/`.
+
+For a local copy, enable **New style as UserCSS** in Stylus, create a style, paste the complete `.user.css` source including its metadata, and save. Disable any older JSON-imported copy to avoid duplicate styles. Keep the companion bridge enabled; it supports these settings without an update. Settings apply to Better Trading independently of the PoE website theme. Use Stylus's reset control to restore defaults.
+
 ## Manual Stylus import
 
-The `.stylus.json` files are backups for **Stylus → Manage → Backup → Import**. Styles installed from these backup files do not use the hosted UserCSS update links; install from the links above to receive updates through Stylus.
+The `.stylus.json` files are backups for **Stylus → Manage → Backup → Import**. These are fixed presets without the UserCSS settings menu. Styles installed from these backup files do not use the hosted UserCSS update links; install from the links above to receive updates through Stylus.
 
 ## Project files
 

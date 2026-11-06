@@ -2,6 +2,12 @@
 
 A separate Stylus theme for the official Path of Exile trade website. It uses translucent black sections, quiet separators, warm orange search accents and embedded JetBrains Mono.
 
+## Settings menu
+
+Install `poe-trade-compact.user.css` as a **UserCSS** style to enable the built-in Stylus Configure (gear) menu. In Stylus settings enable **New style as UserCSS**, create a new style, paste the complete `.user.css` file (including its metadata header), and save. Disable the older backup-import copy so only one PoE website theme is active. The `.stylus.json` backup remains a static default-theme import and does not expose the settings menu.
+
+Use the gear beside the theme in the Stylus popup or manager to change colors, background opacity, font, text size, filter header and hover colors, and minimum account spacing. The background color picker includes opacity and applies to both the item area and header. The font dropdown includes bundled JetBrains Mono, Reddit Sans, and Reddit Mono; no font installation or runtime font downloads are needed. Font files are embedded under the SIL Open Font License; license files are in `assets/`. Controls keep their compact heights; larger fonts may truncate long labels. Stylus saves settings and offers a reset to defaults. Better Trading has separate styling and is unaffected by these controls.
+
 ## Install
 
 1. Open **Stylus → Manage → Backup → Import**.
@@ -82,3 +88,5 @@ After importing, check the search form, dropdown hover/selection, results, live-
 ## Latest layout adjustment (0.9.27)
 
 The search input and its inner tags now fill the available toolbar width, with the dropdown arrow at the far right. The continuous header backing sits below Better Trading (z-index 999 versus the panel's 1000), so it no longer dims the extension header. Reimport `poe-trade-compact.stylus.json` in Stylus and reload the trade page to apply this update.
+
+The Search button keeps its blue background and hover color. Its background color is fixed and has no separate control in the Stylus settings menu.

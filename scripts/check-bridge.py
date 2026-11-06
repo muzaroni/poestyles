@@ -20,6 +20,8 @@ if not source.exists():
     raise SystemExit('Place the inspected Better Trading source at .source-better-trading first.')
 base = re.sub(r'^@import[^\n]+\n', '', source.read_text(), flags=re.M)
 checks = r'''
+window.addEventListener('error', e => { document.querySelector('#results').textContent = JSON.stringify({error: e.message}); });
+window.addEventListener('unhandledrejection', e => { document.querySelector('#results').textContent = JSON.stringify({error: String(e.reason)}); });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const results = [];
 function check(label, value) { results.push({label, pass: Boolean(value)}); }
@@ -52,8 +54,8 @@ check('page unchanged', getComputedStyle(document.querySelector('#page-button'))
 check('extension stylesheet preserved', shadow.adoptedStyleSheets.includes(originalSheet));
 check('compact navigation', shadow.querySelector('.bt-tabs button').getBoundingClientRect().height === 30);
 const activeTab = getComputedStyle(shadow.querySelector('.bt-tabs button'));
-check('active tab uses underline only', activeTab.backgroundColor === 'rgba(0, 0, 0, 0)' && activeTab.borderBottomWidth === '4px' && activeTab.borderBottomColor === 'rgb(189, 137, 89)');
-check('warm buttons use darker surface', getComputedStyle(panel).getPropertyValue('--bt-orange-bg').trim() === '#211911');
+check('active tab uses underline only', activeTab.backgroundColor === 'rgba(0, 0, 0, 0)' && activeTab.borderBottomWidth === '4px' && activeTab.borderBottomColor === 'rgb(155, 138, 118)');
+check('warm buttons use darker surface', getComputedStyle(panel).getPropertyValue('--bt-orange-bg').trim() === '#161412');
 const rowHeight = shadow.querySelector('.bt-trade-row').getBoundingClientRect().height;
 check('compact bookmark row', rowHeight >= 26 && rowHeight <= 28);
 check('compact folder header', shadow.querySelector('.bt-folder-header').getBoundingClientRect().height === 32);
@@ -63,9 +65,26 @@ check('open folder header is brighter', getComputedStyle(shadow.querySelector('.
 shadow.querySelector('.bt-folder-title').setAttribute('aria-expanded', 'false');
 check('drag touch behavior preserved', getComputedStyle(shadow.querySelector('.bt-drag')).touchAction === 'none');
 check('CSS rules parse', theme.sheet.cssRules.length >= 55);
-theme.textContent = THEME.replace('--bt-bg: #000000;', '--bt-bg: #123456;');
+theme.textContent = THEME.replace('--bt-bg: var(--btPanel, #000000);', '--bt-bg: #123456;');
 await pause(1300);
 check('Stylus edits update theme', getComputedStyle(panel).backgroundColor === 'rgb(18, 52, 86)');
+theme.textContent = THEME;
+const config = document.createElement('style');
+config.textContent = ':root { --btPanel: rgba(12, 18, 24, .5); --btText: #abcdef; --btAccent: #123456; --btFont: "BT Reddit Sans", sans-serif; --btFontSize: 13px; --btFolder: #234567; }';
+document.head.append(config);
+const redditFonts = await document.fonts.load('13px "BT Reddit Sans"');
+const monoFonts = await document.fonts.load('13px "BT Reddit Mono"');
+await pause(1300);
+check('bundled Reddit font choices load', redditFonts.length > 0 && monoFonts.length > 0 && [...redditFonts, ...monoFonts].every(font => font.status === 'loaded'));
+check('Stylus settings reach sidebar background', getComputedStyle(panel).backgroundColor === 'rgba(12, 18, 24, 0.5)');
+check('Stylus settings reach folder color', getComputedStyle(shadow.querySelector('.bt-folder-header')).backgroundColor === 'rgb(35, 69, 103)');
+check('Stylus settings reach active tab', getComputedStyle(shadow.querySelector('.bt-tabs button')).color === 'rgb(18, 52, 86)');
+check('Stylus settings reach bookmark font and size', getComputedStyle(shadow.querySelector('.bt-trade-row > a')).fontFamily.startsWith('"BT Reddit Sans"') && getComputedStyle(shadow.querySelector('.bt-trade-row > a')).fontSize === '13px');
+check('settings leave unrelated UI unchanged', getComputedStyle(document.querySelector('#page-button')).backgroundColor === 'rgb(7, 8, 9)' && getComputedStyle(unrelatedRoot.querySelector('div')).backgroundColor === 'rgb(3, 4, 5)');
+config.sheet.cssRules[0].style.setProperty('--btPanel', '#345678');
+await pause(1100);
+check('settings edits update live', getComputedStyle(panel).backgroundColor === 'rgb(52, 86, 120)');
+config.remove();
 theme.remove();
 await pause(1300);
 check('removing style restores original', getComputedStyle(panel).backgroundColor === 'rgba(10, 10, 10, 0.8)' && shadow.adoptedStyleSheets.length === 1);
@@ -79,7 +98,7 @@ await pause(1300);
 check('CSSOM clearing removes theme', shadow.adoptedStyleSheets.length === 1);
 document.querySelector('#results').textContent = JSON.stringify({results, rowHeight});
 '''
-checks = checks.replace('THEME', json.dumps(theme)).replace('BASE', json.dumps(base))
+checks = re.sub(r'\b(THEME|BASE)\b', lambda match: json.dumps(theme if match[0] == 'THEME' else base), checks)
 page = '<!doctype html><html><head></head><body><button id="page-button" style="background:rgb(7,8,9)">Page</button><pre id="results">pending</pre><script>' + bridge + '</script><script type="module">' + checks + '</script></body></html>'
 browser = Path(os.environ.get('BT_TEST_BROWSER', r'C:\Program Files\Google\Chrome\Application\chrome.exe'))
 with tempfile.TemporaryDirectory(prefix='bt-theme-check-') as tmp:
@@ -88,7 +107,7 @@ with tempfile.TemporaryDirectory(prefix='bt-theme-check-') as tmp:
     run = subprocess.run([
         str(browser), '--headless=new', '--disable-gpu', '--no-first-run',
         '--no-default-browser-check', f'--user-data-dir={Path(tmp) / "profile"}',
-        '--dump-dom', '--virtual-time-budget=9500', path.as_uri(),
+        '--dump-dom', '--virtual-time-budget=14000', path.as_uri(),
     ], capture_output=True, text=True, encoding='utf-8', timeout=45)
     match = re.search(r'<pre id="results">(.*?)</pre>', run.stdout, re.S)
     if not match or match.group(1) == 'pending':

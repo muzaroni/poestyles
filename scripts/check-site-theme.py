@@ -115,7 +115,7 @@ check('filter groups do not stack opaque backgrounds', c('.filter-group').backgr
 check('section box borders removed', c('.filter-group').borderLeftWidth === '0px' && c('.filter-group').borderTopWidth === '0px');
 check('filter body stays transparent', c('.filter-group-body').backgroundColor === 'rgba(0, 0, 0, 0)');
 check('filter columns reveal translucent trade backing', c('[data-test=toolbar-host] .search-left').backgroundColor === 'rgba(0, 0, 0, 0)' && c('[data-test=toolbar-host] .search-right').backgroundColor === 'rgba(0, 0, 0, 0)');
-check('blue search action', c('.search-btn').backgroundColor === 'rgb(22, 48, 68)');
+check('search action keeps blue background', c('.search-btn').backgroundColor === 'rgb(22, 48, 68)');
 check('selected dropdown option distinct', c('.multiselect__option--selected').backgroundColor === 'rgb(50, 37, 25)');
 check('disabled clear remains disabled', $('.clear-btn').disabled);
 check('subtle blue-gray section header', c('[data-test=section-header]').backgroundColor === 'rgb(8, 14, 18)' && c('[data-test=section-header]').boxShadow.includes('rgb(24, 38, 46)'));
@@ -271,6 +271,7 @@ with tempfile.TemporaryDirectory(prefix='poe-site-theme-check-') as tmp:
 # Exercise actual viewport breakpoints with sidebar-sized space reserved on the right.
 responsive_checks = r"""
 const style = document.createElement('style'); style.textContent = CSS; document.head.append(style);
+await Promise.all([document.fonts.load('12px "PT Reddit Sans"'), document.fonts.load('12px "PT Reddit Mono"')]);
 document.body.insertAdjacentHTML('afterbegin', ACCOUNT_HTML);
 const trade = document.querySelector('#trade');
 trade.style.width = (innerWidth - 405) + 'px';
@@ -282,6 +283,7 @@ const rect = el => el.getBoundingClientRect();
 const pinned = innerWidth >= 1280;
 const checks = [];
 const check = (label, pass) => checks.push({label, pass});
+check('bundled Reddit fonts load', document.fonts.check('12px "PT Reddit Sans"') && document.fonts.check('12px "PT Reddit Mono"'));
 check('responsive pinning breakpoint', (getComputedStyle(field).position === 'fixed') === pinned);
 if (pinned) {
   const inset = Math.min(400, Math.max(320, innerWidth * .18));
@@ -312,6 +314,17 @@ if (pinned) {
   check('backdrop stays below Better Trading panel', Number(backdrop.zIndex) < 1000);
   check('header matches item backing transparency', backdrop.backgroundColor === getComputedStyle(trade).backgroundColor);
   check('account rows share backdrop', accountRows.every(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'));
+  const settings = document.createElement('style');
+  settings.textContent = ':root { --ptPanel: rgba(12, 18, 24, .5); --ptText: #abcdef; --ptAccent: #12ab34; --ptFont: Arial, sans-serif; --ptFontSize: 13px; --ptAccountSpace: 400px; --ptFilterHeader: #123456; --ptFilterHeaderHover: #654321; }';
+  document.head.append(settings);
+  check('settings update item and header backgrounds', getComputedStyle(trade).backgroundColor === 'rgba(12, 18, 24, 0.5)' && getComputedStyle(trade, '::before').backgroundColor === 'rgba(12, 18, 24, 0.5)');
+  check('settings update font and text', getComputedStyle(trade).fontFamily.includes('Arial') && getComputedStyle(trade).fontSize === '13px' && getComputedStyle(trade).color === 'rgb(171, 205, 239)');
+  check('search stays blue with settings', getComputedStyle(actions.querySelector('.search-btn')).backgroundColor === 'rgb(22, 48, 68)');
+  const filterHeader = document.createElement('div'); filterHeader.className = 'filter-group'; filterHeader.innerHTML = '<div class=filter-group-header>Filters</div>'; trade.append(filterHeader);
+  check('settings update filter header color', getComputedStyle(filterHeader.firstChild).backgroundColor === 'rgb(18, 52, 86)'); filterHeader.remove();
+  check('settings update account clearance', Math.abs(rect(field).left - 400) < 1);
+  settings.remove();
+
 }
 document.querySelector('#results').textContent = JSON.stringify(checks);
 """.replace('CSS', json.dumps(css)).replace('TOOLBAR_HTML', json.dumps(toolbar_html)).replace('ACCOUNT_HTML', json.dumps(account_html))
