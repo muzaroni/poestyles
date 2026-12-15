@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         Better Trading Stylus Bridge
 // @namespace    local.better-trading.compact
-// @version      0.2.5
+// @version      0.2.6
 // @description  Apply Better Trading's Stylus theme and support the trade page's pinned filter toolbar.
 // @match        https://www.pathofexile.com/trade*
 // @match        https://pathofexile.com/trade*
+// @match        https://pathofexile2.com/trade/*
 // @run-at       document-idle
 // @grant        none
 // @noframes

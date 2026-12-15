@@ -24,7 +24,11 @@ const styles = [{
   sections: [{
     code: css.slice(start + 1, end).trim(),
     urls: [],
-    urlPrefixes: ['https://www.pathofexile.com/trade', 'https://pathofexile.com/trade'],
+    urlPrefixes: [
+      'https://www.pathofexile.com/trade',
+      'https://pathofexile.com/trade',
+      'https://pathofexile2.com/trade/',
+    ],
     domains: [],
     regexps: [],
   }],

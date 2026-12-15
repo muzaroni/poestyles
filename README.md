@@ -23,7 +23,7 @@ This theme needs the [Better Trading extension](https://github.com/Vali-98/bette
 3. On the Stylus page, choose **Install style** and leave **Check for updates** enabled.
 4. Reload the Path of Exile trade page.
 
-The bridge lets Stylus theme the extension's panel. Both themes are optional and can be managed or removed in their respective extensions.
+The bridge lets Stylus theme the extension's panel. On `pathofexile2.com/trade/`, the panel theme requires a version of Better Trading that loads the panel on that domain. Both themes are optional and can be managed or removed in their respective extensions.
 
 ## Better Trading settings
 

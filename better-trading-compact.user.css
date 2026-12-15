@@ -2,7 +2,7 @@
 @name           Better Trading Compact Dark
 @namespace      local.better-trading.compact
 @updateURL      https://raw.githubusercontent.com/muzaroni/poestyles/master/better-trading-compact.user.css
-@version        0.5.0
+@version        0.5.1
 @description    Compact dark theme for Better Trading. Requires the companion Stylus bridge userscript.
 @preprocessor   default
 @var color btPanel "Sidebar background (includes opacity)" #000000
@@ -32,7 +32,8 @@
 /* Install better-trading-stylus-bridge.user.js in Tampermonkey as well as this
    theme in Stylus. The bridge copies :host(better-trading) rules into the
    extension's existing open shadow root. See README for setup. */
-@-moz-document regexp("https?://(www\\.)?pathofexile\\.com/trade.*") {
+@-moz-document regexp("https?://(www\\.)?pathofexile\\.com/trade.*"),
+               url-prefix("https://pathofexile2.com/trade/") {
   /* Embedded JetBrains Mono variable font, SIL Open Font License 1.1.
      Copyright 2020 The JetBrains Mono Project Authors.
      License: assets/JetBrainsMono-OFL.txt. No local-font lookup or network load.

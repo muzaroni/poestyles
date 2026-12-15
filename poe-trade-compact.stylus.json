@@ -1,7 +1,7 @@
 [
   {
-    "name": "PoE Trade Compact Dark v0.10.2",
-    "version": "0.10.2",
+    "name": "PoE Trade Compact Dark v0.10.3",
+    "version": "0.10.3",
     "enabled": true,
     "sections": [
       {
@@ -9,7 +9,8 @@
         "urls": [],
         "urlPrefixes": [
           "https://www.pathofexile.com/trade",
-          "https://pathofexile.com/trade"
+          "https://pathofexile.com/trade",
+          "https://pathofexile2.com/trade/"
         ],
         "domains": [],
         "regexps": []

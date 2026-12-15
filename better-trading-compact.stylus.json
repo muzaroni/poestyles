@@ -1,7 +1,7 @@
 [
   {
-    "name": "Better Trading Compact Dark v0.5.0",
-    "version": "0.5.0",
+    "name": "Better Trading Compact Dark v0.5.1",
+    "version": "0.5.1",
     "enabled": true,
     "sections": [
       {
@@ -9,7 +9,8 @@
         "urls": [],
         "urlPrefixes": [
           "https://www.pathofexile.com/trade",
-          "https://pathofexile.com/trade"
+          "https://pathofexile.com/trade",
+          "https://pathofexile2.com/trade/"
         ],
         "domains": [],
         "regexps": []

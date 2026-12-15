@@ -16,7 +16,7 @@ Use the gear beside the theme in the Stylus popup or manager to change colors, b
 
 This website theme works directly in Stylus. The existing Better Trading theme and bridge can remain enabled alongside it. The two styles have different names and variable prefixes, and this stylesheet does not select inside the extension's shadow root.
 
-The URL prefixes include the main `trade` and `trade2` routes on `www.pathofexile.com` and `pathofexile.com`. Rules require the site's `#trade` root before changing the page canvas. Forums and other site pages are outside the URL scope.
+The URL prefixes cover the `trade` and `trade2` routes on `www.pathofexile.com` and `pathofexile.com`, plus `pathofexile2.com/trade/`. Rules require the site's `#trade` root before changing the page canvas.
 
 ## Pinned toolbar
 
