@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better Trading Stylus Bridge
 // @namespace    local.better-trading.compact
-// @version      0.2.6
+// @version      0.2.8
 // @description  Apply Better Trading's Stylus theme and support the trade page's pinned filter toolbar.
 // @match        https://www.pathofexile.com/trade*
 // @match        https://pathofexile.com/trade*
@@ -16,6 +16,8 @@
 
   const hostSelector = 'better-trading';
   const themeSelector = ':host(better-trading)';
+  const itemFieldSelector = ':is(#trade, .trade__main) .search-bar > .search-left > .search-select';
+  const itemInputSelector = '.multiselect__tags > input.multiselect__input';
   const states = new Map();
   let queued = false;
 
@@ -27,6 +29,49 @@
     if (!button || !button.querySelector('.chevron.collapsed')) return;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, true);
+
+  document.addEventListener('input', (event) => {
+    if (event.target.matches?.(itemInputSelector) && event.target.closest(itemFieldSelector)) {
+      syncItemClear(event.target.closest(itemFieldSelector));
+    }
+  });
+
+  function syncItemClear(field) {
+    const input = field.querySelector(itemInputSelector);
+    let button = field.querySelector(':scope > .pt-clear-item');
+    if (!input) {
+      button?.remove();
+      return;
+    }
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pt-clear-item';
+      button.hidden = true;
+      button.textContent = '\u00d7';
+      button.setAttribute('aria-label', 'Clear item search');
+      button.title = 'Clear item search';
+      // Keep the widget from closing on blur before the click clears it.
+      button.addEventListener('mousedown', (event) => event.preventDefault());
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const currentInput = field.querySelector(itemInputSelector);
+        if (!currentInput || currentInput.disabled) return;
+        currentInput.value = '';
+        currentInput.dispatchEvent(new Event('input', { bubbles: true }));
+        // An empty-input Backspace also removes the widget's selected item.
+        currentInput.dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'Backspace', code: 'Backspace', keyCode: 8, bubbles: true, cancelable: true,
+        }));
+        currentInput.focus();
+        scheduleSync();
+      });
+      field.append(button);
+    }
+    const selection = field.querySelector('.multiselect__tags > .multiselect__single');
+    button.toggleAttribute('data-has-query', !input.disabled &&
+      Boolean(input.value || (selection?.textContent.trim() && selection.getClientRects().length)));
+  }
 
   // Keep conditional groups intact, but copy only rules explicitly marked for
   // Better Trading. No page rules or unrelated Stylus themes enter the panel.
@@ -102,6 +147,7 @@
 
   function sync() {
     queued = false;
+    document.querySelectorAll(itemFieldSelector).forEach(syncItemClear);
     const hosts = document.querySelectorAll(hostSelector);
     const active = new Set();
     let css;

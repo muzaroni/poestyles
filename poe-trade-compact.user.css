@@ -2,7 +2,7 @@
 @name           PoE Trade Compact Dark
 @namespace      local.poe-trade.compact
 @updateURL      https://raw.githubusercontent.com/muzaroni/poestyles/master/poe-trade-compact.user.css
-@version        0.10.3
+@version        0.10.6
 @description    Flat black surfaces and subtle warm orange accents for the official PoE trade website.
 @preprocessor   default
 @var color ptCanvas "Canvas color" #000000
@@ -59,7 +59,7 @@
 
   /* Keep the native artwork and outer wrappers. Only recolor the fallback
      canvas; a background-color longhand does not clear background images. */
-  body:has(#trade) {
+  body:has(#trade, .trade__main) {
     --pt-bg: var(--ptCanvas, #000000);
     --pt-panel-bg: var(--ptPanel, rgba(0, 0, 0, 0.76));
     --pt-surface: #000000;
@@ -85,9 +85,9 @@
     scrollbar-width: thin;
   }
 
-  body:has(#trade) :is(h1, h2, h3, h4, label, button:not(.copy):not(.searchBy), input, select, textarea),
-  #trade,
-  #trade :is(.filter-title, .multiselect, .multiselect__input, .multiselect__single,
+  body:has(#trade, .trade__main) :is(h1, h2, h3, h4, label, button:not(.copy):not(.searchBy), input, select, textarea),
+  :is(#trade, .trade__main),
+  :is(#trade, .trade__main) :is(.filter-title, .multiselect, .multiselect__input, .multiselect__single,
     .multiselect__option, .resultset, .itemRendered, .itemHeader, .itemName,
     .item-popup, .item-popup__header-line, .item-popup__content, .price) {
     font-family: var(--pt-font) !important;
@@ -127,29 +127,44 @@
   body:has(#trade) .content > .wrapper {
     background-color: transparent !important;
   }
-  #trade {
+  :is(#trade, .trade__main) {
     background: var(--pt-panel-bg) !important;
     font-size: var(--ptFontSize, 12px);
   }
-  #trade .results,
-  #trade .resultset { background-color: transparent !important; }
+  :is(#trade, .trade__main) .results,
+  :is(#trade, .trade__main) .resultset { background-color: transparent !important; }
+
+  /* Give the count the full results row so the layout controls can sit at its edge. */
+  :is(#trade, .trade__main, body:has(#trade, .trade__main) #vue3-portal) .results .row-total {
+    float: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    text-align: center !important;
+    white-space: nowrap;
+  }
+  :is(#trade, .trade__main, body:has(#trade, .trade__main) #vue3-portal) .results .row-total > span:first-child {
+    float: none !important;
+    display: inline !important;
+    white-space: inherit;
+  }
 
   /* Flat black sections. One quiet separator replaces the stacked boxes. */
-  #trade .search-panel,
-  #trade .search-advanced-pane {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top),
+  :is(#trade, .trade__main) .search-advanced-pane {
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
   }
-  #trade .search-bar {
+  :is(#trade, .trade__main) .search-bar {
     background: transparent !important;
     border: 0 !important;
     border-radius: 0;
     box-shadow: none !important;
   }
   /* Expanded filters sit inside these two columns. Clear their native opaque
-     backgrounds so they reveal the same translucent #trade backing as results. */
-  #trade .search-panel .search-bar > :is(.search-left, .search-right) {
+     backgrounds so they reveal the same translucent trade page backing as results. */
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) .search-bar > :is(.search-left, .search-right) {
     background: transparent !important;
   }
 
@@ -242,12 +257,15 @@
       }
       /* Native field sizing must fill the expanded fixed container too. */
       #trade .search-left > .search-select > .multiselect__tags,
-      #trade .search-left > .search-select .multiselect__input,
       #trade .search-left > .search-select .multiselect__single {
         width: 100% !important;
         max-width: none !important;
         min-width: 0 !important;
         box-sizing: border-box;
+      }
+      #trade .search-left > .search-select .multiselect__input {
+        /* The closed widget sets an inline zero width behind its label. */
+        width: 100%;
       }
       #trade .search-left > .search-select > .multiselect__select {
         left: auto !important;
@@ -355,54 +373,54 @@
       }
     }
   }
-  #trade .filter-group {
+  :is(#trade, .trade__main) .filter-group {
     background: transparent !important;
     border: 0 !important;
     border-radius: 0;
     box-shadow: none !important;
     margin-bottom: 2px !important;
   }
-  #trade .filter-group-body,
-  #trade .filter,
-  #trade .filter-body,
-  #trade .filter-title {
+  :is(#trade, .trade__main) .filter-group-body,
+  :is(#trade, .trade__main) .filter,
+  :is(#trade, .trade__main) .filter-body,
+  :is(#trade, .trade__main) .filter-title {
     background: transparent !important;
     border: 0 !important;
     border-radius: 0;
     box-shadow: none !important;
   }
-  #trade .filter-title {
+  :is(#trade, .trade__main) .filter-title {
     color: var(--pt-text) !important;
     font-size: var(--ptFontSize, 12px);
   }
-  #trade .filter.disabled .filter-title { color: var(--pt-muted) !important; }
+  :is(#trade, .trade__main) .filter.disabled .filter-title { color: var(--pt-muted) !important; }
 
   /* The live header wraps its toggle inside .filter > .input-group-btn.
      Keep the underline on the header itself so collapsed bodies stay zero-height. */
-  #trade .filter-group > .filter-group-header {
+  :is(#trade, .trade__main) .filter-group > .filter-group-header {
     background: var(--ptFilterHeader, #080e12) !important;
     border: 0 !important;
     box-shadow: inset 0 -1px #18262e !important;
   }
-  #trade .filter-group > .filter-group-header:hover {
+  :is(#trade, .trade__main) .filter-group > .filter-group-header:hover {
     background: var(--ptFilterHeaderHover, #10171c) !important;
     box-shadow: inset 0 -1px #25343d !important;
   }
-  #trade .filter-group > .filter-group-header > .filter {
+  :is(#trade, .trade__main) .filter-group > .filter-group-header > .filter {
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
   }
-  #trade .filter-group button.toggle-btn {
+  :is(#trade, .trade__main) .filter-group button.toggle-btn {
     background: transparent !important;
     border: 0 !important;
   }
-  #trade .filter-group button.toggle-btn:hover:not(:disabled) {
+  :is(#trade, .trade__main) .filter-group button.toggle-btn:hover:not(:disabled) {
     background: #1a1a1a !important;
   }
   /* Add Stat Filter / Add Stat Group and other utility actions in the
      expanded pane get a quiet hover without changing toggle/remove icons. */
-  #trade .search-advanced-pane button:not(.toggle-btn):not(.remove-btn):not(.search-btn):not(.clear-btn):not(.livesearch-btn):not(.toggle-search-btn):hover:not(:disabled) {
+  :is(#trade, .trade__main) .search-advanced-pane button:not(.toggle-btn):not(.remove-btn):not(.search-btn):not(.clear-btn):not(.livesearch-btn):not(.toggle-search-btn):hover:not(:disabled) {
     background-color: #10171c !important;
     border-color: #2b414e !important;
     color: var(--pt-text) !important;
@@ -411,9 +429,9 @@
   /* Row heights, input padding and vertical alignment remain native. */
 
   /* Keep native widths, min/max layout, socket inputs and disabled states. */
-  #trade .search-panel input:not([type='checkbox']):not([type='radio']):not(.socket),
-  #trade .search-panel select,
-  #trade .search-panel textarea {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) input:not([type='checkbox']):not([type='radio']):not(.socket),
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) select,
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) textarea {
     background-color: var(--pt-raised) !important;
     border-color: var(--pt-border) !important;
     color: var(--pt-text) !important;
@@ -421,30 +439,60 @@
     font-size: var(--ptFontSize, 12px);
     caret-color: var(--pt-orange);
   }
-  #trade .search-panel input::placeholder,
-  #trade .search-panel textarea::placeholder { color: var(--pt-muted) !important; }
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) input::placeholder,
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) textarea::placeholder { color: var(--pt-muted) !important; }
+
+  :is(#trade, .trade__main) .search-left > .search-select > .multiselect__tags > .multiselect__input {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+  :is(#trade, .trade__main) .search-left > .search-select > .multiselect__tags:has(> :is(.multiselect__single, .multiselect__placeholder)) > .multiselect__input:not(:focus)::placeholder {
+    color: transparent !important;
+  }
+  :is(#trade, .trade__main) .search-left > .search-select:has(> .pt-clear-item[data-has-query]) > .multiselect__tags {
+    padding-right: 64px !important;
+  }
+  :is(#trade, .trade__main) .search-left > .search-select > .pt-clear-item[data-has-query] {
+    display: grid !important;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    right: 42px;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 20px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--pt-text);
+    font: 18px/1 sans-serif;
+    cursor: pointer;
+  }
+  :is(#trade, .trade__main) .pt-clear-item:is(:hover, :focus-visible) { color: var(--pt-orange); }
 
   /* Vue multiselect: preserve positioning, opening and option semantics. */
-  #trade .multiselect__tags {
+  :is(#trade, .trade__main) .multiselect__tags {
     background: var(--pt-raised) !important;
     border-color: var(--pt-border) !important;
     border-radius: 2px;
     color: var(--pt-text) !important;
   }
-  #trade .multiselect__input,
-  #trade .multiselect__single {
+  :is(#trade, .trade__main) .multiselect__input,
+  :is(#trade, .trade__main) .multiselect__single {
     background-color: transparent !important;
     color: var(--pt-text) !important;
     font-size: var(--ptFontSize, 12px);
   }
-  #trade .multiselect__content-wrapper {
+  :is(#trade, .trade__main) .multiselect__content-wrapper {
     background: var(--pt-raised) !important;
     border-color: var(--pt-control-border) !important;
     border-radius: 2px;
     color: var(--pt-text) !important;
     box-shadow: 0 8px 24px #000a;
   }
-  #trade .multiselect__option {
+  :is(#trade, .trade__main) .multiselect__option {
     min-height: 24px;
     padding: 3px 8px;
     line-height: 18px;
@@ -452,40 +500,40 @@
     color: var(--pt-text);
     font-size: var(--ptFontSize, 12px);
   }
-  #trade .multiselect__option--highlight {
+  :is(#trade, .trade__main) .multiselect__option--highlight {
     background-color: var(--pt-control-hover) !important;
   }
-  #trade .multiselect__option--selected {
+  :is(#trade, .trade__main) .multiselect__option--selected {
     background-color: var(--pt-orange-bg) !important;
     box-shadow: inset 2px 0 var(--pt-orange);
   }
-  #trade .multiselect__option--selected.multiselect__option--highlight {
+  :is(#trade, .trade__main) .multiselect__option--selected.multiselect__option--highlight {
     background-color: var(--pt-orange-hover) !important;
   }
-  #trade .multiselect__option--disabled { opacity: 0.5; }
+  :is(#trade, .trade__main) .multiselect__option--disabled { opacity: 0.5; }
 
   /* Known search actions and utility controls. Live-search buttons and result
      contact buttons retain their own active, sent and disabled status colors. */
-  #trade button:is(.search-btn, .clear-btn, .toggle-search-btn, .toggle-btn) {
+  :is(#trade, .trade__main) button:is(.search-btn, .clear-btn, .toggle-search-btn, .toggle-btn) {
     background: var(--pt-control) !important;
     border: 1px solid var(--pt-control-border) !important;
     border-radius: 2px;
     color: var(--pt-text) !important;
     font-size: var(--ptFontSize, 12px);
   }
-  #trade button:is(.search-btn, .clear-btn, .toggle-search-btn, .toggle-btn):hover:not(:disabled) {
+  :is(#trade, .trade__main) button:is(.search-btn, .clear-btn, .toggle-search-btn, .toggle-btn):hover:not(:disabled) {
     background: var(--pt-control-hover) !important;
   }
-  #trade button.search-btn {
+  :is(#trade, .trade__main) button.search-btn {
     background: #163044 !important;
     border-color: #31556e !important;
   }
-  #trade button.search-btn:hover:not(:disabled) {
+  :is(#trade, .trade__main) button.search-btn:hover:not(:disabled) {
     background: #23445a !important;
   }
   /* Keep the native Live Search status for assistive technology, but show a
      short label so the fixed single-row toolbar does not grow. */
-  #trade .search-panel > .controls button.search-btn {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls button.search-btn {
     flex: 0 0 78px !important;
     width: 78px !important;
     min-width: 78px !important;
@@ -493,7 +541,7 @@
     overflow: hidden;
     white-space: nowrap;
   }
-  #trade .search-panel > .controls:has(:is(.livesearch-btn.active, .search-btn:disabled)) button.search-btn > span {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls:has(:is(.livesearch-btn.active, .search-btn:disabled)) button.search-btn > span {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -502,18 +550,18 @@
     clip-path: inset(50%) !important;
     white-space: nowrap !important;
   }
-  #trade .search-panel > .controls:has(:is(.livesearch-btn.active, .search-btn:disabled)) button.search-btn::after {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls:has(:is(.livesearch-btn.active, .search-btn:disabled)) button.search-btn::after {
     content: "Live...";
     display: inline-block;
     white-space: nowrap;
   }
   /* Vue adds a second action row inside the expanded filters. Keep only the
      docked row, which contains the same native actions. */
-  #trade .search-panel .controls:has(> .controls-left .livesearch-btn):not(.search-panel > .controls) {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) .controls:has(> .controls-left .livesearch-btn):not(.search-panel > .controls) {
     display: none !important;
   }
   /* Compact icons keep the site's real buttons and their spoken labels. */
-  #trade .search-panel > .controls button:is(.livesearch-btn, .toggle-search-btn, .clear-btn) {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls button:is(.livesearch-btn, .toggle-search-btn, .clear-btn) {
     position: relative;
     flex: 0 0 34px !important;
     width: 34px !important;
@@ -524,7 +572,7 @@
     padding: 0 !important;
     overflow: hidden;
   }
-  #trade .search-panel > .controls button:is(.livesearch-btn, .toggle-search-btn, .clear-btn) > span {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls button:is(.livesearch-btn, .toggle-search-btn, .clear-btn) > span {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -534,7 +582,7 @@
     clip-path: inset(50%) !important;
     white-space: nowrap !important;
   }
-  #trade .search-panel > .controls button:is(.livesearch-btn, .toggle-search-btn, .clear-btn)::after {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls button:is(.livesearch-btn, .toggle-search-btn, .clear-btn)::after {
     content: "";
     display: block;
     width: 20px;
@@ -548,73 +596,73 @@
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
-  #trade .search-panel > .controls button.livesearch-btn::after {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls button.livesearch-btn::after {
     background-color: #e6ad41;
     /* Google Material Icons cell_tower, Apache 2.0. */
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.3 14.7l1.2-1.2c-1-1-1.5-2.3-1.5-3.5 0-1.3.5-2.6 1.5-3.5L7.3 5.3c-1.3 1.3-2 3-2 4.7s.7 3.4 2 4.7zm11.8-11.8-1.2 1.2c1.6 1.6 2.4 3.8 2.4 5.9 0 2.1-.8 4.3-2.4 5.9l1.2 1.2c2-2 2.9-4.5 2.9-7.1 0-2.6-1-5.1-2.9-7.1zM6.1 4.1 4.9 2.9C3 4.9 2 7.4 2 10c0 2.6 1 5.1 2.9 7.1l1.2-1.2c-1.6-1.6-2.4-3.8-2.4-5.9 0-2.1.8-4.3 2.4-5.9zm10.6 10.6c1.3-1.3 2-3 2-4.7-.1-1.7-.7-3.4-2-4.7l-1.2 1.2c1 1 1.5 2.3 1.5 3.5 0 1.3-.5 2.6-1.5 3.5l1.2 1.2zM14.5 10c0-1.38-1.12-2.5-2.5-2.5S9.5 8.62 9.5 10c0 .76.34 1.42.87 1.88L7 22h2l.67-2h4.67L15 22h2l-3.37-10.12c.53-.46.87-1.12.87-1.88zM10.33 18 12 13l1.67 5h-3.34z'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.3 14.7l1.2-1.2c-1-1-1.5-2.3-1.5-3.5 0-1.3.5-2.6 1.5-3.5L7.3 5.3c-1.3 1.3-2 3-2 4.7s.7 3.4 2 4.7zm11.8-11.8-1.2 1.2c1.6 1.6 2.4 3.8 2.4 5.9 0 2.1-.8 4.3-2.4 5.9l1.2 1.2c2-2 2.9-4.5 2.9-7.1 0-2.6-1-5.1-2.9-7.1zM6.1 4.1 4.9 2.9C3 4.9 2 7.4 2 10c0 2.6 1 5.1 2.9 7.1l1.2-1.2c-1.6-1.6-2.4-3.8-2.4-5.9 0-2.1.8-4.3 2.4-5.9zm10.6 10.6c1.3-1.3 2-3 2-4.7-.1-1.7-.7-3.4-2-4.7l-1.2 1.2c1 1 1.5 2.3 1.5 3.5 0 1.3-.5 2.6-1.5 3.5l1.2 1.2zM14.5 10c0-1.38-1.12-2.5-2.5-2.5S9.5 8.62 9.5 10c0 .76.34 1.42.87 1.88L7 22h2l.67-2h4.67L15 22h2l-3.37-10.12c.53-.46.87-1.12.87-1.88zM10.33 18 12 13l1.67 5h-3.34z'/%3E%3C/svg%3E");
   }
-  #trade .search-panel > .controls:has(:is(.livesearch-btn.active, .search-btn:disabled)) button.livesearch-btn::after {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls:has(:is(.livesearch-btn.active, .search-btn:disabled)) button.livesearch-btn::after {
     background-color: #e05a54;
   }
-  #trade .search-panel > .controls button.toggle-search-btn::after {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls button.toggle-search-btn::after {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/g%3E%3Cg fill='black'%3E%3Crect x='8' y='3' width='3' height='6' rx='1'/%3E%3Crect x='15' y='9' width='3' height='6' rx='1'/%3E%3Crect x='6' y='15' width='3' height='6' rx='1'/%3E%3C/g%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/g%3E%3Cg fill='black'%3E%3Crect x='8' y='3' width='3' height='6' rx='1'/%3E%3Crect x='15' y='9' width='3' height='6' rx='1'/%3E%3Crect x='6' y='15' width='3' height='6' rx='1'/%3E%3C/g%3E%3C/svg%3E");
   }
-  #trade .search-panel > .controls button.clear-btn::after {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) > .controls button.clear-btn::after {
     background-color: #e05a54;
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
   }
   /* Recolor existing selection borders without adding a second focus ring.
      Native dropdown selection may put its border on the multiselect root. */
-  #trade .search-panel .multiselect {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) .multiselect {
     border-color: var(--pt-orange-border) !important;
     outline: none !important;
     box-shadow: none !important;
   }
-  #trade .search-panel input:not([type='checkbox']):not([type='radio']):not(.socket):focus,
-  #trade .search-panel :is(input, select, textarea):focus,
-  #trade .search-panel .multiselect:focus-within,
-  #trade .search-panel .multiselect:focus-within .multiselect__tags {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) input:not([type='checkbox']):not([type='radio']):not(.socket):focus,
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) :is(input, select, textarea):focus,
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) .multiselect:focus-within,
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) .multiselect:focus-within .multiselect__tags {
     border-color: var(--pt-orange) !important;
     outline: none !important;
     box-shadow: none !important;
   }
-  #trade .search-panel .multiselect__input:focus {
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) .multiselect__input:focus {
     outline: none !important;
     box-shadow: none !important;
   }
-  #trade :is(button, a):focus-visible {
+  :is(#trade, .trade__main) :is(button, a):focus-visible {
     outline: 1px solid var(--pt-orange) !important;
     outline-offset: 1px;
   }
 
   /* Result cards: recolor the surrounding surfaces only. Rarity headers,
      modifiers, socket colors, currency art and online indicators stay native. */
-  #trade .resultset > div.row[data-id] {
+  :is(#trade, .trade__main) .resultset > div.row[data-id] {
     background: transparent !important;
     border: 0 !important;
     border-bottom: 1px solid var(--pt-border) !important;
     border-radius: 0;
     margin-bottom: 6px;
   }
-  #trade .resultset > div.row[data-id]:hover,
-  #trade .resultset > div.row[data-id]:focus-within {
+  :is(#trade, .trade__main) .resultset > div.row[data-id]:hover,
+  :is(#trade, .trade__main) .resultset > div.row[data-id]:focus-within {
     background: transparent !important;
     outline: 1px solid var(--pt-orange);
     outline-offset: -1px;
   }
-  #trade .resultset > div.row[data-id] > .left,
-  #trade .resultset > div.row[data-id] > .middle {
+  :is(#trade, .trade__main) .resultset > div.row[data-id] > .left,
+  :is(#trade, .trade__main) .resultset > div.row[data-id] > .middle {
     background-color: transparent !important;
   }
-  #trade .resultset .details {
+  :is(#trade, .trade__main) .resultset .details {
     background-color: transparent !important;
     border-color: var(--pt-border) !important;
   }
-  #trade .resultset .itemRendered,
-  #trade .resultset .item-popup__content {
+  :is(#trade, .trade__main) .resultset .itemRendered,
+  :is(#trade, .trade__main) .resultset .item-popup__content {
     background-color: transparent !important;
   }
 
@@ -622,7 +670,7 @@
      Keep native success/disabled backgrounds and every existing click target. */
   /* Explicit grid rows override the website's compact-mode side-by-side
      widths. Apply only to the confirmed right-hand listing footer structure. */
-  #trade .resultset .row[data-id] .right > .details:has(> .price):has(> .btns) {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details:has(> .price):has(> .btns) {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-areas: "pricing" "account" !important;
@@ -632,7 +680,7 @@
     max-width: 100% !important;
     min-width: 0 !important;
   }
-  #trade .resultset .row[data-id] .right > .details > .price {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .price {
     grid-area: pricing !important;
     display: flex !important;
     flex-wrap: wrap !important;
@@ -646,8 +694,8 @@
     padding: 0 !important;
     box-sizing: border-box;
   }
-  #trade .resultset .row[data-id] .right > .details > .price > [data-field],
-  #trade .resultset .row[data-id] .right > .details > .price > .bt-equivalent-pricings {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .price > [data-field],
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .price > .bt-equivalent-pricings {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     align-items: center !important;
@@ -660,13 +708,13 @@
     white-space: nowrap !important;
     background-color: transparent !important;
   }
-  #trade .resultset .row[data-id] .right > .details > .price [data-field='price'] > br { display: none !important; }
-  #trade .resultset .row[data-id] .right > .details > .price img {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .price [data-field='price'] > br { display: none !important; }
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .price img {
     max-height: 16px;
     width: auto;
     vertical-align: middle;
   }
-  #trade .resultset .row[data-id] .right > .details > .btns {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .btns {
     grid-area: account !important;
     display: flex !important;
     flex-wrap: wrap !important;
@@ -681,19 +729,19 @@
     padding: 0 !important;
     box-sizing: border-box;
   }
-  #trade .resultset .row[data-id] .right > .details > .btns > .character-name {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .btns > .character-name {
     order: 0 !important;
     float: none !important;
     min-width: 0 !important;
     max-width: 100% !important;
     overflow-wrap: anywhere;
   }
-  #trade .resultset .row[data-id] .right > .details > .btns > :has(> button.ignore-btn) {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .btns > :has(> button.ignore-btn) {
     order: 1 !important;
     flex: 0 0 auto !important;
     width: auto !important;
   }
-  #trade .resultset .row[data-id] .right > .details > .btns > .btn-group:has(> button.direct-btn) {
+  :is(#trade, .trade__main) .resultset .row[data-id] .right > .details > .btns > .btn-group:has(> button.direct-btn) {
     order: 2 !important;
     flex: 0 0 auto !important;
     float: none !important;
@@ -701,10 +749,10 @@
     margin-left: auto !important;
     margin-right: 0 !important;
   }
-  #trade .resultset .details .btns > :is(button, a.btn) {
+  :is(#trade, .trade__main) .resultset .details .btns > :is(button, a.btn) {
     margin: 0 !important;
   }
-  #trade .resultset .details .btns :is(button, a.btn) {
+  :is(#trade, .trade__main) .resultset .details .btns :is(button, a.btn) {
     min-height: 24px;
     padding: 3px 7px;
     border-radius: 3px;
@@ -712,18 +760,18 @@
     line-height: 16px;
     box-sizing: border-box;
   }
-  #trade .resultset .details .btns :is(button, a).btn-default {
+  :is(#trade, .trade__main) .resultset .details .btns :is(button, a).btn-default {
     background-color: rgba(8, 8, 8, 0.92) !important;
     border: 1px solid var(--pt-control-border) !important;
     color: var(--pt-text) !important;
   }
-  #trade .resultset .details .btns :is(button, a).btn-default:hover:not(:disabled) {
+  :is(#trade, .trade__main) .resultset .details .btns :is(button, a).btn-default:hover:not(:disabled) {
     background-color: var(--pt-orange-bg) !important;
     border-color: var(--pt-orange) !important;
   }
   /* Pin is intentionally hidden at the user's request. The extension's
      pinning implementation and any already stored pins are untouched. */
-  #trade .resultset .bt-pin-button { display: none !important; }
+  :is(#trade, .trade__main) .resultset .bt-pin-button { display: none !important; }
   /* Native copy/searchBy buttons use background artwork and may use an icon
      font. They deliberately receive no button background or font override. */
 }

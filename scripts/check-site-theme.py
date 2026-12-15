@@ -326,8 +326,60 @@ if (pinned) {
   settings.remove();
 
 }
+const input = field.querySelector('input');
+const tags = input.parentElement;
+input.value = '';
+input.style.cssText = 'width: 0; position: absolute; padding: 0; border: 0';
+const selected = document.createElement('span');
+selected.className = 'multiselect__single';
+selected.textContent = 'Auxium Crystal Belt';
+tags.append(selected);
+check('closed input stays collapsed behind the selected label', rect(input).width <= 2);
+check('closed input placeholder is transparent', getComputedStyle(input, '::placeholder').color === 'rgba(0, 0, 0, 0)');
+
+// Mirror the widget's input and empty-input Backspace handlers.
+let query;
+input.addEventListener('input', () => { query = input.value; });
+input.addEventListener('keydown', event => {
+  if (event.keyCode === 8 && query === '') selected.remove();
+});
+BRIDGE_SCRIPT
+const clear = field.querySelector('.pt-clear-item');
+const arrow = field.querySelector('.multiselect__select');
+check('selected item exposes clear beside dropdown', rect(clear).width > 0 && rect(clear).right <= rect(arrow).left);
+clear.click();
+check('clear removes the selected item and focuses the input', !selected.isConnected && document.activeElement === input);
+input.style.cssText = 'width: 100%';
+input.value = 'Crystal Belt';
+input.dispatchEvent(new Event('input', { bubbles: true }));
+check('typed term exposes clear with space next to the input', rect(clear).width > 0 && rect(input).right <= rect(clear).left + 1);
+clear.click();
+check('clear updates the widget and hides when empty', query === '' && getComputedStyle(clear).display === 'none');
+
+trade.insertAdjacentHTML('beforeend', '<div class="results"><div class="row-total" style="float:right;width:60px"><span style="float:right;width:60px">Showing 100 results (520 matched)</span></div></div>');
+const countRow = trade.querySelector('.row-total');
+const countRange = document.createRange();
+countRange.selectNodeContents(countRow.firstElementChild);
+const count = countRange.getBoundingClientRect();
+const resultBox = rect(countRow.parentElement);
+check('result count fits one line at the center of the results',
+  countRange.getClientRects().length === 1 &&
+  Math.abs((count.left + count.right) - (resultBox.left + resultBox.right)) < 2);
+
+trade.removeAttribute('id');
+trade.classList.add('trade__main');
+trade.querySelector('.search-panel').className = 'top';
+check('PoE 2 trade root receives the dark backing and font',
+  getComputedStyle(trade).backgroundColor === 'rgba(0, 0, 0, 0.76)' &&
+  getComputedStyle(trade).fontFamily.includes('PT JetBrains Mono'));
+check('PoE 2 search field receives the dark input surface',
+  getComputedStyle(tags).backgroundColor === 'rgb(8, 8, 8)');
+check('PoE 2 toolbar stays in its native flow', getComputedStyle(field).position !== 'fixed');
+input.value = 'Crystal Belt';
+input.dispatchEvent(new Event('input', { bubbles: true }));
+check('PoE 2 root exposes the item clear button', rect(clear).width > 0);
 document.querySelector('#results').textContent = JSON.stringify(checks);
-""".replace('CSS', json.dumps(css)).replace('TOOLBAR_HTML', json.dumps(toolbar_html)).replace('ACCOUNT_HTML', json.dumps(account_html))
+""".replace('CSS', json.dumps(css)).replace('TOOLBAR_HTML', json.dumps(toolbar_html)).replace('ACCOUNT_HTML', json.dumps(account_html)).replace('BRIDGE_SCRIPT', (root / 'better-trading-stylus-bridge.user.js').read_text(encoding='utf-8'))
 responsive_page = '<!doctype html><html><head><style>' + baseline + '</style></head><body><div id="trade"></div><pre id="results">pending</pre><script type="module">' + responsive_checks + '</script></body></html>'
 for width in (1000, 1100, 1366, 1920, 2000, 2560, 3440):
     with tempfile.TemporaryDirectory(prefix='poe-responsive-check-') as tmp:
