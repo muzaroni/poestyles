@@ -1,8 +1,10 @@
 // ==UserScript==
 // @name         Better Trading Stylus Bridge
 // @namespace    local.better-trading.compact
-// @version      0.2.8
+// @version      0.2.9
 // @description  Apply Better Trading's Stylus theme and support the trade page's pinned filter toolbar.
+// @updateURL    https://raw.githubusercontent.com/muzaroni/poestyles/master/better-trading-stylus-bridge.user.js
+// @downloadURL  https://raw.githubusercontent.com/muzaroni/poestyles/master/better-trading-stylus-bridge.user.js
 // @match        https://www.pathofexile.com/trade*
 // @match        https://pathofexile.com/trade*
 // @match        https://pathofexile2.com/trade/*
@@ -25,7 +27,7 @@
   // the native filters, bring their first rows into view. Capture the click
   // before Vue changes the button from Show Filters to Hide Filters.
   document.addEventListener('click', (event) => {
-    const button = event.target.closest?.('#trade button.toggle-search-btn');
+    const button = event.target.closest?.(':is(#trade, .trade__main) button.toggle-search-btn');
     if (!button || !button.querySelector('.chevron.collapsed')) return;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, true);
@@ -71,6 +73,43 @@
     const selection = field.querySelector('.multiselect__tags > .multiselect__single');
     button.toggleAttribute('data-has-query', !input.disabled &&
       Boolean(input.value || (selection?.textContent.trim() && selection.getClientRects().length)));
+  }
+
+  function syncNewTradeTab() {
+    if (!/^\/trade(?:\/|$)/.test(location.pathname)) return;
+    const poe2 = location.hostname === 'pathofexile2.com';
+    if (!poe2 && !['www.pathofexile.com', 'pathofexile.com'].includes(location.hostname)) return;
+    const backLink = poe2 ? null : document.querySelector('.linkBack > a');
+    const container = poe2 ? document.body : backLink?.parentElement;
+    if (!container || container.querySelector(poe2 ? ':scope > .pt-poe2-trade-links' : '.pt-new-trade-tab')) return;
+
+    const link = document.createElement('a');
+    link.className = 'pt-new-trade-tab';
+    link.href = poe2 ? 'https://pathofexile2.com/trade/' : 'https://www.pathofexile.com/trade/';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'NEW TAB';
+    if (backLink) {
+      backLink.after(' - ', link);
+      return;
+    }
+
+    const links = document.createElement('span');
+    links.className = 'pt-poe2-trade-links';
+    const mainSite = document.createElement('a');
+    mainSite.href = 'https://pathofexile2.com/';
+    mainSite.textContent = 'BACK TO MAIN SITE';
+    links.append(mainSite, ' - ', link);
+    container.append(links);
+  }
+
+  function labelTradeInbox() {
+    const inbox = document.querySelector('.account-bar :is(button.account-bar__notifications, ' +
+      '.account-bar__notifications > button:first-of-type, ' +
+      '.account-bar__notifications > :first-child > button:first-of-type)');
+    if (inbox && !inbox.hasAttribute('aria-label') && !inbox.hasAttribute('aria-labelledby')) {
+      inbox.setAttribute('aria-label', 'Inbox');
+    }
   }
 
   // Keep conditional groups intact, but copy only rules explicitly marked for
@@ -147,6 +186,8 @@
 
   function sync() {
     queued = false;
+    syncNewTradeTab();
+    if (document.querySelector('.trade__main .search-panel')) labelTradeInbox();
     document.querySelectorAll(itemFieldSelector).forEach(syncItemClear);
     const hosts = document.querySelectorAll(hostSelector);
     const active = new Set();

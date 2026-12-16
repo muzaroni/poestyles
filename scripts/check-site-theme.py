@@ -56,11 +56,11 @@ button.copy,button.searchBy{width:26px;height:26px;font-family:"Native Icons";ba
 .resultset>.row{display:flex;position:relative}
 .resultset>.row>.left{position:static;width:160px;flex:0 0 160px;padding:24px 20px 44px;box-sizing:border-box}
 /* Compact-mode conflict cases reproduced from the observed arrangement. */
-#trade .resultset .row .right .details{display:flex!important;flex-direction:row!important}
-#trade .resultset .row .right .details>.price{width:38%!important;flex:0 0 38%!important}
-#trade .resultset .row .right .details>.btns{width:60%!important}
-#trade .resultset .row .right .details>.price>.bt-equivalent-pricings{display:block!important;flex-basis:100%!important}
-#trade .resultset .row .right .details>.btns>.btn-group{width:100%!important;flex-basis:100%!important}
+#trade .results.compact .resultset .row .right .details{display:flex!important;flex-direction:row!important}
+#trade .results.compact .resultset .row .right .details>.price{width:38%!important;flex:0 0 38%!important}
+#trade .results.compact .resultset .row .right .details>.btns{width:60%!important}
+#trade .results.compact .resultset .row .right .details>.price>.bt-equivalent-pricings{display:block!important;flex-basis:100%!important}
+#trade .results.compact .resultset .row .right .details>.btns>.btn-group{width:100%!important;flex-basis:100%!important}
 #trade{--colour-unmet:#e34848;--colour-currency:#aa9e82;--colour-value-default:#fff}
 '''
 markup = '<main class="content"><div class="wrapper"><div class="logo"><a href="#logo"><img alt="PoE" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22160%22%3E%3C/svg%3E"></a></div><div id="trade"><section class="search-panel"><div class="search-bar"><input placeholder="Search"></div><div class="filter-group"><div data-test="section-header"><button class="toggle-btn">Toggle</button><span data-test="title-cell">Filters</span></div><div data-test="collapse-wrapper" style="height:0;overflow:hidden"></div><div class="filter-group-body">' + filters + '</div></div><button class="search-btn">Search</button><button class="clear-btn" disabled>Clear</button><button class="livesearch-btn active">Live</button></section><div class="resultset"><div class="row" data-id="test"><div class="left"><span class="socket red">socket</span><button class="copy" title="Copy item"></button><button class="searchBy" title="Filter item"></button></div>' + item + '<div class="details"><span class="online">Online</span><div class="btns"><button class="btn btn-default" data-action="travel">Travel to Hideout</button><button class="btn btn-default" data-action="ignore">Ignore Player</button><button class="btn btn-default bt-pin-button" data-action="pin">Pin</button><button class="btn btn-default" style="display:none" data-action="hidden">Hidden</button><button class="contact sent">Sent</button></div></div></div></div></div></div></main><better-trading></better-trading><pre id="results">pending</pre>'
@@ -161,6 +161,18 @@ check('live markup Pin is hidden', getComputedStyle(live.querySelector('.bt-pin-
 liveRow.style.width = '320px';
 check('live markup pricing and actions wrap without overflow', liveRow.scrollWidth <= liveRow.clientWidth + 1);
 liveRow.style.width = '640px';
+const priceBreak = priceBar.querySelector('[data-field="price"] > br');
+compact.classList.add('two');
+check('two-column view keeps the compact price and account rows',
+  getComputedStyle(live).display === 'grid' && getComputedStyle(priceBreak).display === 'none');
+compact.classList.remove('compact', 'two');
+check('default view preserves the native multiline price and listing actions',
+  getComputedStyle(live).display === 'block' &&
+  getComputedStyle(priceBar).display === 'block' &&
+  getComputedStyle(priceBreak).display !== 'none' &&
+  getComputedStyle(priceBar.querySelector('img')).maxHeight === 'none' &&
+  getComputedStyle(accountBar).display === 'block' && travel.disabled);
+compact.classList.add('compact');
 const toolbar = toolbarHost.querySelector('.search-panel');
 const bar = toolbar.querySelector('.search-bar');
 const actions = toolbar.querySelector('.controls');
@@ -242,6 +254,15 @@ const addStatFilter = document.createElement('button'); addStatFilter.textConten
 const addStatGroup = document.createElement('button'); addStatGroup.textContent = '+ Add Stat Group'; addStatGroup.className = 'fixture-hover'; rightFilters.append(addStatGroup);
 check('stat add buttons get blue hover', [addStatFilter, addStatGroup].every(button => getComputedStyle(button).backgroundColor === 'rgb(16, 23, 28)'));
 row.classList.add('fixture-hover');
+const hoveredModifier = row.querySelector('.item-mod--explicit');
+hoveredModifier.classList.add('fixture-hover');
+const modifierTarget = hoveredModifier.appendChild(document.createElement('span'));
+modifierTarget.className = 's fixture-hover';
+modifierTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+check('modifier hover uses Better Trading blue-gray across the row',
+  getComputedStyle(hoveredModifier).backgroundColor === 'rgb(20, 33, 43)' &&
+  getComputedStyle(modifierTarget).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+  getComputedStyle(hoveredModifier).color === 'rgb(136, 136, 255)');
 check('hover removes native grey card fill', c('.resultset > .row').backgroundColor === 'rgba(0, 0, 0, 0)' && c('.resultset .middle').backgroundColor === 'rgba(0, 0, 0, 0)' && c('.resultset .details').backgroundColor === 'rgba(0, 0, 0, 0)');
 check('hover outlines entire item orange', c('.resultset > .row').outlineColor === 'rgb(189, 137, 89)' && c('.resultset > .row').outlineStyle === 'solid');
 check('hover does not change card height', row.getBoundingClientRect().height === beforeHoverHeight);
@@ -272,11 +293,14 @@ with tempfile.TemporaryDirectory(prefix='poe-site-theme-check-') as tmp:
 responsive_checks = r"""
 const style = document.createElement('style'); style.textContent = CSS; document.head.append(style);
 await Promise.all([document.fonts.load('12px "PT Reddit Sans"'), document.fonts.load('12px "PT Reddit Mono"')]);
+const interFaces = await document.fonts.load('600 14px "PT Inter"');
 document.body.insertAdjacentHTML('afterbegin', ACCOUNT_HTML);
 const trade = document.querySelector('#trade');
 trade.style.width = (innerWidth - 405) + 'px';
 if (innerWidth >= 2560) { trade.style.width = '1900px'; trade.style.marginLeft = '300px'; }
 trade.innerHTML = TOOLBAR_HTML;
+trade.insertAdjacentHTML('beforeend', '<nav class="navigation"><ul><li><a href="#search"><i class="icon" style="font-family:serif"></i><span style="font-family:serif;font-variant-caps:small-caps">Search Listed Items</span></a></li></ul></nav>');
+for (const link of document.querySelectorAll('.row1 a, .row2 a, .linkBack a')) link.style.fontFamily = 'serif';
 const field = trade.querySelector('.search-select');
 const actions = trade.querySelector('.controls');
 const rect = el => el.getBoundingClientRect();
@@ -284,6 +308,13 @@ const pinned = innerWidth >= 1280;
 const checks = [];
 const check = (label, pass) => checks.push({label, pass});
 check('bundled Reddit fonts load', document.fonts.check('12px "PT Reddit Sans"') && document.fonts.check('12px "PT Reddit Mono"'));
+check('bundled Inter loads', interFaces.length === 1 && interFaces[0].status === 'loaded');
+check('account and navigation labels use the theme font',
+  [...document.querySelectorAll('.row1 a, .row2 a, .linkBack a, .navigation a span')]
+    .every(element => getComputedStyle(element).fontFamily.includes('PT JetBrains Mono')));
+check('navigation uses normal caps and retains its icon font',
+  getComputedStyle(trade.querySelector('.navigation a span')).fontVariantCaps === 'normal' &&
+  getComputedStyle(trade.querySelector('.navigation i')).fontFamily === 'serif');
 check('responsive pinning breakpoint', (getComputedStyle(field).position === 'fixed') === pinned);
 if (pinned) {
   const inset = Math.min(400, Math.max(320, innerWidth * .18));
@@ -315,10 +346,10 @@ if (pinned) {
   check('header matches item backing transparency', backdrop.backgroundColor === getComputedStyle(trade).backgroundColor);
   check('account rows share backdrop', accountRows.every(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'));
   const settings = document.createElement('style');
-  settings.textContent = ':root { --ptPanel: rgba(12, 18, 24, .5); --ptText: #abcdef; --ptAccent: #12ab34; --ptFont: Arial, sans-serif; --ptFontSize: 13px; --ptAccountSpace: 400px; --ptFilterHeader: #123456; --ptFilterHeaderHover: #654321; }';
+  settings.textContent = ':root { --ptPanel: rgba(12, 18, 24, .5); --ptText: #abcdef; --ptAccent: #12ab34; --ptFont: "PT Inter", sans-serif; --ptFontSize: 13px; --ptAccountSpace: 400px; --ptFilterHeader: #123456; --ptFilterHeaderHover: #654321; }';
   document.head.append(settings);
   check('settings update item and header backgrounds', getComputedStyle(trade).backgroundColor === 'rgba(12, 18, 24, 0.5)' && getComputedStyle(trade, '::before').backgroundColor === 'rgba(12, 18, 24, 0.5)');
-  check('settings update font and text', getComputedStyle(trade).fontFamily.includes('Arial') && getComputedStyle(trade).fontSize === '13px' && getComputedStyle(trade).color === 'rgb(171, 205, 239)');
+  check('settings update font and text', getComputedStyle(trade).fontFamily.includes('PT Inter') && getComputedStyle(trade).fontSize === '13px' && getComputedStyle(trade).color === 'rgb(171, 205, 239)');
   check('search stays blue with settings', getComputedStyle(actions.querySelector('.search-btn')).backgroundColor === 'rgb(22, 48, 68)');
   const filterHeader = document.createElement('div'); filterHeader.className = 'filter-group'; filterHeader.innerHTML = '<div class=filter-group-header>Filters</div>'; trade.append(filterHeader);
   check('settings update filter header color', getComputedStyle(filterHeader.firstChild).backgroundColor === 'rgb(18, 52, 86)'); filterHeader.remove();
@@ -343,7 +374,14 @@ input.addEventListener('input', () => { query = input.value; });
 input.addEventListener('keydown', event => {
   if (event.keyCode === 8 && query === '') selected.remove();
 });
+let location = new URL('https://www.pathofexile.com/trade/search/Standard');
 BRIDGE_SCRIPT
+const newTab = document.querySelector('.linkBack > a + .pt-new-trade-tab');
+check('New Tab opens the PoE 1 trade landing page beside Back to Main Site',
+  newTab?.href === 'https://www.pathofexile.com/trade/' && newTab.target === '_blank' &&
+  newTab.rel === 'noopener' && newTab.textContent === 'NEW TAB' &&
+  newTab.previousSibling.textContent === ' - ' &&
+  rect(newTab).left > rect(newTab.previousElementSibling).right);
 const clear = field.querySelector('.pt-clear-item');
 const arrow = field.querySelector('.multiselect__select');
 check('selected item exposes clear beside dropdown', rect(clear).width > 0 && rect(clear).right <= rect(arrow).left);
@@ -357,6 +395,17 @@ clear.click();
 check('clear updates the widget and hides when empty', query === '' && getComputedStyle(clear).display === 'none');
 
 trade.insertAdjacentHTML('beforeend', '<div class="results"><div class="row-total" style="float:right;width:60px"><span style="float:right;width:60px">Showing 100 results (520 matched)</span></div></div>');
+trade.insertAdjacentHTML('beforeend', '<div class="resultset"><div class="item-popup"><div class="item-mod">Item modifier</div></div><div class="itemPopupAdditional"><div class="s" data-field="dps">DPS <span>79.68</span></div></div><div class="details"><div class="info" data-field="indexed"><small>listed 2 days ago</small></div><div class="price"><span>Asking price</span></div><div class="btns"><span class="character-name">Seller</span><button>Travel to Hideout</button></div></div></div>');
+trade.style.setProperty('--ptItemFontSize', '20px');
+trade.style.setProperty('--ptFontSize', '15px');
+check('item and interface text sizes are independent',
+  getComputedStyle(trade.querySelector('.item-mod')).fontSize === '20px' &&
+  getComputedStyle(input).fontSize === '15px');
+check('item text size includes listing stats, age, pricing and contact controls',
+  [...trade.querySelectorAll('[data-field="dps"], [data-field="indexed"] small, .price span, .btns .character-name, .btns button')]
+    .every(element => getComputedStyle(element).fontSize === '20px'));
+trade.style.removeProperty('--ptItemFontSize');
+trade.style.removeProperty('--ptFontSize');
 const countRow = trade.querySelector('.row-total');
 const countRange = document.createRange();
 countRange.selectNodeContents(countRow.firstElementChild);
@@ -374,7 +423,68 @@ check('PoE 2 trade root receives the dark backing and font',
   getComputedStyle(trade).fontFamily.includes('PT JetBrains Mono'));
 check('PoE 2 search field receives the dark input surface',
   getComputedStyle(tags).backgroundColor === 'rgb(8, 8, 8)');
-check('PoE 2 toolbar stays in its native flow', getComputedStyle(field).position !== 'fixed');
+const poe2SearchBar = field.closest('.search-bar');
+trade.querySelector('.top').classList.add('search-panel');
+const poe2Navigation = document.createElement('nav');
+poe2Navigation.className = 'trade__navigation';
+poe2Navigation.innerHTML = '<ul class="main"><li>Search Listed Items</li></ul><ul class="account"><li>History</li><li>Settings</li><li>About</li></ul>';
+trade.before(poe2Navigation);
+countRow.innerHTML = '<h3>Showing 100 results (520 matched)</h3><button class="layout-btn" style="position:absolute;right:8px">View</button>';
+location = new URL('https://pathofexile2.com/trade/search/poe2/Standard');
+document.body.insertAdjacentHTML('afterbegin', '<div class="account-bar"><div class="account-bar__container"><button class="account-bar__account-name">Example</button><a class="account-bar__points-balance">26</a><button class="account-bar__notifications"><svg></svg></button><a class="account-bar__auth-link">Support</a><button class="account-bar__language">Language</button></div></div><nav class="poe2-nav"><div class="poe2-nav__nav-section">Home</div><div class="poe2-nav__breadcrumbs">Search Listed Items</div></nav>');
+await new Promise(resolve => setTimeout(resolve, 100));
+const poe2Links = document.querySelector('.pt-poe2-trade-links');
+const poe2NewTab = poe2Links?.querySelector('.pt-new-trade-tab');
+check('PoE 2 account links open the appropriate main site and new trade tab',
+  poe2Links?.textContent === 'BACK TO MAIN SITE - NEW TAB' &&
+  poe2Links.firstElementChild.href === 'https://pathofexile2.com/' &&
+  poe2NewTab.href === 'https://pathofexile2.com/trade/' && poe2NewTab.target === '_blank' && poe2NewTab.rel === 'noopener');
+check('PoE 2 replaces the extra site links only when its account links are visible',
+  (getComputedStyle(poe2Links).display !== 'none') === (innerWidth >= 1600) &&
+  (getComputedStyle(document.querySelector('.poe2-nav__nav-section')).display === 'none') === (innerWidth >= 1600) &&
+  getComputedStyle(document.querySelector('.poe2-nav__breadcrumbs')).display !== 'none');
+poe2SearchBar.querySelector('.status-select').remove();
+check('PoE 2 search and controls dock together on wide screens',
+  (getComputedStyle(poe2SearchBar).position === 'fixed') === (innerWidth >= 1600) &&
+  (getComputedStyle(actions).position === 'fixed') === (innerWidth >= 1600) &&
+  (innerWidth < 1600 || (Math.abs(rect(poe2SearchBar).top - rect(actions).top) < 1 &&
+    rect(poe2SearchBar).right <= rect(actions).left + 1 &&
+    Math.abs(rect(actions).right - rect(trade).right) < 1)));
+if (innerWidth >= 1600) {
+  const accountBar = document.querySelector('.account-bar');
+  const dockBackdrop = getComputedStyle(trade, '::before');
+  check('PoE 2 account dock sits left of the search at the viewport edge',
+    getComputedStyle(accountBar).position === 'fixed' && rect(accountBar).top === 0 &&
+    rect(accountBar).right <= rect(poe2SearchBar).left &&
+    dockBackdrop.top === '0px' && dockBackdrop.backgroundColor === 'rgba(0, 0, 0, 0.76)' &&
+    rect(poe2Links).bottom <= rect(accountBar).bottom);
+  const accountName = rect(accountBar.querySelector('.account-bar__account-name'));
+  const support = rect(accountBar.querySelector('.account-bar__auth-link'));
+  const inbox = accountBar.querySelector('button.account-bar__notifications, .account-bar__notifications button');
+  check('PoE 2 Inbox is aligned with Support and the language button is hidden',
+    getComputedStyle(inbox, '::before').content === '"Inbox"' &&
+    inbox.getAttribute('aria-label') === 'Inbox' &&
+    Math.abs(rect(inbox).top - support.top) < 1 &&
+    getComputedStyle(accountBar.querySelector('.account-bar__language')).display === 'none');
+  check('PoE 2 account rows have even spacing',
+    Math.abs((support.top - accountName.top) - (rect(poe2Links).top - support.top)) < 1 &&
+    rect(poe2Links).right < rect(poe2SearchBar).left);
+  const iconStyle = getComputedStyle(actions.querySelector('.livesearch-btn'), '::after');
+  check('PoE 2 dock icons use centered insets', iconStyle.position === 'absolute' &&
+    iconStyle.top === '0px' && iconStyle.left === '0px' && iconStyle.right === '0px' && iconStyle.bottom === '0px');
+  check('PoE 2 toolbar buttons are equally sized squares',
+    [...actions.querySelectorAll('button')].every(button => rect(button).width === 34 && rect(button).height === 34));
+  check('PoE 2 results and display controls fit within the navigation row',
+    rect(countRow).top === rect(poe2Navigation).top &&
+    Math.abs(rect(countRow).right - rect(poe2Navigation).right) < 1 &&
+    rect(countRow.querySelector('.layout-btn')).right <= rect(poe2Navigation).right);
+  const dockTop = rect(poe2SearchBar).top;
+  document.body.style.minHeight = '2200px';
+  window.scrollTo(0, 500);
+  check('PoE 2 dock stays at the top while scrolling',
+    window.scrollY > 0 && rect(poe2SearchBar).top === dockTop && rect(accountBar).top === 0);
+  window.scrollTo(0, 0);
+}
 input.value = 'Crystal Belt';
 input.dispatchEvent(new Event('input', { bubbles: true }));
 check('PoE 2 root exposes the item clear button', rect(clear).width > 0);

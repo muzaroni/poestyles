@@ -16,9 +16,9 @@ Use the gear beside the theme in the Stylus popup or manager to change colors, b
 
 This website theme works directly in Stylus. The existing Better Trading theme and bridge can remain enabled alongside it. The two styles have different names and variable prefixes, and this stylesheet does not select inside the extension's shadow root.
 
-The URL prefixes cover the `trade` and `trade2` routes on `www.pathofexile.com` and `pathofexile.com`, plus `pathofexile2.com/trade/`. The theme recognizes both the original `#trade` container and the PoE 2 site's `.trade__main` container. The PoE 2 container uses its native toolbar positioning.
+The URL prefixes cover the `trade` and `trade2` routes on `www.pathofexile.com` and `pathofexile.com`, plus `pathofexile2.com/trade/`. The theme recognizes both the original `#trade` container and the PoE 2 site's `.trade__main` container. On the PoE 2 site, the compact masthead keeps the site and trade links accessible. On viewports at least 1600 CSS pixels wide with anchor positioning, the account controls sit to the left of the pinned search fields and actions.
 
-The item search field's **×** clears the current term and returns focus to the field. It uses version 0.2.7 or later of `better-trading-stylus-bridge.user.js` in Tampermonkey, or 0.2.8 or later on the PoE 2 container. Update the Stylus theme and bridge, then reload the trade page.
+The item search field's **×** clears the current term and returns focus to the field. Install or update `better-trading-stylus-bridge.user.js` to version 0.2.9 or later for the clear button and **New Tab** link on both trade sites, then reload the trade page.
 
 ## Pinned toolbar
 

@@ -80,6 +80,13 @@ check('Stylus settings reach sidebar background', getComputedStyle(panel).backgr
 check('Stylus settings reach folder color', getComputedStyle(shadow.querySelector('.bt-folder-header')).backgroundColor === 'rgb(35, 69, 103)');
 check('Stylus settings reach active tab', getComputedStyle(shadow.querySelector('.bt-tabs button')).color === 'rgb(18, 52, 86)');
 check('Stylus settings reach bookmark font and size', getComputedStyle(shadow.querySelector('.bt-trade-row > a')).fontFamily.startsWith('"BT Reddit Sans"') && getComputedStyle(shadow.querySelector('.bt-trade-row > a')).fontSize === '13px');
+const interFaces = await document.fonts.load('600 13px "BT Inter"');
+config.sheet.cssRules[0].style.setProperty('--btFont', '"BT Inter", sans-serif');
+check('bundled Inter applies inside the panel', interFaces.length === 1 && interFaces[0].status === 'loaded' &&
+  getComputedStyle(shadow.querySelector('.bt-trade-row > a')).fontFamily.startsWith('"BT Inter"'));
+config.sheet.cssRules[0].style.setProperty('--btFontSize', '20px');
+const largeBookmark = getComputedStyle(shadow.querySelector('.bt-trade-row > a'));
+check('20px bookmark text has room on its line', largeBookmark.fontSize === '20px' && largeBookmark.lineHeight === '24px');
 check('settings leave unrelated UI unchanged', getComputedStyle(document.querySelector('#page-button')).backgroundColor === 'rgb(7, 8, 9)' && getComputedStyle(unrelatedRoot.querySelector('div')).backgroundColor === 'rgb(3, 4, 5)');
 config.sheet.cssRules[0].style.setProperty('--btPanel', '#345678');
 await pause(1100);
