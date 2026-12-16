@@ -103,7 +103,7 @@ const beforeFilterImage = getComputedStyle(document.querySelector('button.search
 const beforeIconFont = getComputedStyle(document.querySelector('button.copy')).fontFamily;
 const style = document.createElement('style'); style.textContent = CSS;
 document.head.append(style);
-const faces = await document.fonts.load('12px "PT JetBrains Mono"');
+const faces = await document.fonts.load('12px "PT Inter"');
 check('embedded font loads', faces.length > 0 && faces.every(face => face.status === 'loaded'));
 const $ = selector => document.querySelector(selector);
 const c = selector => getComputedStyle($(selector));
@@ -111,14 +111,17 @@ check('page black', getComputedStyle(document.body).backgroundColor === 'rgb(0, 
 check('logo artwork hidden but header space retained', c('.logo').visibility === 'hidden' && document.querySelector('.logo').getBoundingClientRect().height === 64);
 // Logo hidden on pinned layouts.
 check('translucent main backing', c('#trade').backgroundColor === 'rgba(0, 0, 0, 0.76)');
-check('filter groups do not stack opaque backgrounds', c('.filter-group').backgroundColor === 'rgba(0, 0, 0, 0)');
-check('section box borders removed', c('.filter-group').borderLeftWidth === '0px' && c('.filter-group').borderTopWidth === '0px');
+check('filter groups have translucent charcoal backing', c('.filter-group').backgroundColor === 'rgba(8, 8, 8, 0.78)');
+check('filter groups have a faint outline without adding box borders',
+  c('.filter-group').outlineColor === 'rgba(255, 255, 255, 0.05)' &&
+  c('.filter-group').outlineWidth === '1px' &&
+  c('.filter-group').borderLeftWidth === '0px' && c('.filter-group').borderTopWidth === '0px');
 check('filter body stays transparent', c('.filter-group-body').backgroundColor === 'rgba(0, 0, 0, 0)');
 check('filter columns reveal translucent trade backing', c('[data-test=toolbar-host] .search-left').backgroundColor === 'rgba(0, 0, 0, 0)' && c('[data-test=toolbar-host] .search-right').backgroundColor === 'rgba(0, 0, 0, 0)');
 check('search action keeps blue background', c('.search-btn').backgroundColor === 'rgb(22, 48, 68)');
 check('selected dropdown option distinct', c('.multiselect__option--selected').backgroundColor === 'rgb(50, 37, 25)');
 check('disabled clear remains disabled', $('.clear-btn').disabled);
-check('subtle blue-gray section header', c('[data-test=section-header]').backgroundColor === 'rgb(8, 14, 18)' && c('[data-test=section-header]').boxShadow.includes('rgb(24, 38, 46)'));
+check('neutral charcoal section header', c('[data-test=section-header]').backgroundColor === 'rgb(16, 16, 16)' && c('[data-test=section-header]').boxShadow.includes('rgb(27, 27, 27)'));
 check('title cell lets full charcoal bar show through', c('[data-test=title-cell]').backgroundColor === 'rgba(0, 0, 0, 0)' && c('[data-test=title-cell]').borderTopWidth === '0px');
 check('native input height preserved', $('.minmax').getBoundingClientRect().height === beforeInputHeight);
 check('collapsed wrapper stays zero height', $('[data-test=collapse-wrapper]').getBoundingClientRect().height === 0);
@@ -252,7 +255,18 @@ hoverStyle.textContent = style.textContent.replaceAll(':hover', '.fixture-hover'
 document.head.append(hoverStyle);
 const addStatFilter = document.createElement('button'); addStatFilter.textContent = '+ Add Stat Filter'; addStatFilter.className = 'fixture-hover'; leftFilters.append(addStatFilter);
 const addStatGroup = document.createElement('button'); addStatGroup.textContent = '+ Add Stat Group'; addStatGroup.className = 'fixture-hover'; rightFilters.append(addStatGroup);
-check('stat add buttons get blue hover', [addStatFilter, addStatGroup].every(button => getComputedStyle(button).backgroundColor === 'rgb(16, 23, 28)'));
+check('stat add buttons get neutral gray hover', [addStatFilter, addStatGroup].every(button => getComputedStyle(button).backgroundColor === 'rgb(28, 28, 28)'));
+leftFilters.insertAdjacentHTML('beforeend', '<div class="multiselect" data-test="stat-picker"><div class="multiselect__tags"><input placeholder="+ Add Stat Filter"></div></div>');
+check('Add Stat Filter multiselect gets a warm resting color',
+  c('[data-test=stat-picker] .multiselect__tags').backgroundColor === 'rgb(33, 25, 18)');
+const statInput = $('[data-test=stat-picker] input');
+leftFilters.style.display = 'block';
+statInput.focus();
+check('focused stat input shares the picker fill',
+  getComputedStyle(statInput).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+  c('[data-test=stat-picker] .multiselect__tags').backgroundColor === 'rgb(50, 37, 25)');
+statInput.blur();
+leftFilters.style.display = 'none';
 row.classList.add('fixture-hover');
 const hoveredModifier = row.querySelector('.item-mod--explicit');
 hoveredModifier.classList.add('fixture-hover');
@@ -311,7 +325,7 @@ check('bundled Reddit fonts load', document.fonts.check('12px "PT Reddit Sans"')
 check('bundled Inter loads', interFaces.length === 1 && interFaces[0].status === 'loaded');
 check('account and navigation labels use the theme font',
   [...document.querySelectorAll('.row1 a, .row2 a, .linkBack a, .navigation a span')]
-    .every(element => getComputedStyle(element).fontFamily.includes('PT JetBrains Mono')));
+    .every(element => getComputedStyle(element).fontFamily.includes('PT Inter')));
 check('navigation uses normal caps and retains its icon font',
   getComputedStyle(trade.querySelector('.navigation a span')).fontVariantCaps === 'normal' &&
   getComputedStyle(trade.querySelector('.navigation i')).fontFamily === 'serif');
@@ -420,9 +434,23 @@ trade.classList.add('trade__main');
 trade.querySelector('.search-panel').className = 'top';
 check('PoE 2 trade root receives the dark backing and font',
   getComputedStyle(trade).backgroundColor === 'rgba(0, 0, 0, 0.76)' &&
-  getComputedStyle(trade).fontFamily.includes('PT JetBrains Mono'));
+  getComputedStyle(trade).fontFamily.includes('PT Inter'));
 check('PoE 2 search field receives the dark input surface',
   getComputedStyle(tags).backgroundColor === 'rgb(8, 8, 8)');
+const filterPane = trade.querySelector('.search-advanced-pane');
+const listingSet = trade.querySelector('.resultset');
+listingSet.insertAdjacentHTML('beforeend', '<div class="row" data-id="poe2-test"></div>');
+const listing = listingSet.querySelector('.row[data-id]');
+check('PoE 2 result backing stays translucent and the filter pane stays clear',
+  getComputedStyle(listingSet).backgroundColor === 'rgba(0, 0, 0, 0.55)' &&
+  getComputedStyle(filterPane).backgroundColor === 'rgba(0, 0, 0, 0)');
+const listingStyle = getComputedStyle(listing);
+check('PoE 2 listings have faint outlines and no bottom gap',
+  listingStyle.marginBottom === '0px' &&
+  listingStyle.outlineColor === 'rgba(255, 255, 255, 0.07)' &&
+  listingStyle.outlineWidth === '1px' &&
+  listingStyle.outlineOffset === '-1px');
+listing.remove();
 const poe2SearchBar = field.closest('.search-bar');
 trade.querySelector('.top').classList.add('search-panel');
 const poe2Navigation = document.createElement('nav');
@@ -430,6 +458,7 @@ poe2Navigation.className = 'trade__navigation';
 poe2Navigation.innerHTML = '<ul class="main"><li>Search Listed Items</li></ul><ul class="account"><li>History</li><li>Settings</li><li>About</li></ul>';
 trade.before(poe2Navigation);
 countRow.innerHTML = '<h3>Showing 100 results (520 matched)</h3><button class="layout-btn" style="position:absolute;right:8px">View</button>';
+countRow.parentElement.append(listingSet);
 location = new URL('https://pathofexile2.com/trade/search/poe2/Standard');
 document.body.insertAdjacentHTML('afterbegin', '<div class="account-bar"><div class="account-bar__container"><button class="account-bar__account-name">Example</button><a class="account-bar__points-balance">26</a><button class="account-bar__notifications"><svg></svg></button><a class="account-bar__auth-link">Support</a><button class="account-bar__language">Language</button></div></div><nav class="poe2-nav"><div class="poe2-nav__nav-section">Home</div><div class="poe2-nav__breadcrumbs">Search Listed Items</div></nav>');
 await new Promise(resolve => setTimeout(resolve, 100));
@@ -453,6 +482,10 @@ check('PoE 2 search and controls dock together on wide screens',
 if (innerWidth >= 1600) {
   const accountBar = document.querySelector('.account-bar');
   const dockBackdrop = getComputedStyle(trade, '::before');
+  check('the fixed dock backdrop ends at the search toolbar',
+    dockBackdrop.height === getComputedStyle(accountBar).height &&
+    dockBackdrop.borderBottomWidth === '0px' &&
+    getComputedStyle(poe2Navigation).backgroundColor === 'rgba(0, 0, 0, 0)');
   check('PoE 2 account dock sits left of the search at the viewport edge',
     getComputedStyle(accountBar).position === 'fixed' && rect(accountBar).top === 0 &&
     rect(accountBar).right <= rect(poe2SearchBar).left &&
@@ -478,6 +511,20 @@ if (innerWidth >= 1600) {
     rect(countRow).top === rect(poe2Navigation).top &&
     Math.abs(rect(countRow).right - rect(poe2Navigation).right) < 1 &&
     rect(countRow.querySelector('.layout-btn')).right <= rect(poe2Navigation).right);
+  const navContainer = document.createElement('div');
+  navContainer.style.cssText = 'width:' + trade.style.width + ';margin-left:' + (trade.style.marginLeft || '0');
+  poe2Navigation.replaceWith(navContainer);
+  navContainer.append(poe2Navigation);
+  check('PoE 2 navigation uses the filter width and centers the result count',
+    Math.abs(rect(poe2Navigation).width - Math.min(1500, rect(navContainer).width)) < 1 &&
+    Math.abs((rect(countRow.firstElementChild).left + rect(countRow.firstElementChild).right) / 2 -
+      (rect(poe2Navigation).left + rect(poe2Navigation).right) / 2) < 1);
+  listingSet.style.cssText = 'width:80%;max-width:1000px;margin:48px auto 0;padding-top:12px';
+  check('PoE 2 result columns keep their native width and centering',
+    Math.abs(rect(listingSet).width - Math.min(1000, rect(trade).width * 0.8)) < 1 &&
+    getComputedStyle(listingSet).marginLeft === getComputedStyle(listingSet).marginRight);
+  check('PoE 2 result columns clear native top spacing',
+    getComputedStyle(listingSet).marginTop === '0px' && getComputedStyle(listingSet).paddingTop === '0px');
   const dockTop = rect(poe2SearchBar).top;
   document.body.style.minHeight = '2200px';
   window.scrollTo(0, 500);

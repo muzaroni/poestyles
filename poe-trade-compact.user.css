@@ -2,7 +2,7 @@
 @name           PoE Trade Compact Dark
 @namespace      local.poe-trade.compact
 @updateURL      https://raw.githubusercontent.com/muzaroni/poestyles/master/poe-trade-compact.user.css
-@version        0.10.7
+@version        0.10.21
 @description    Flat black surfaces and subtle warm orange accents for the official PoE trade website.
 @preprocessor   default
 @var color ptCanvas "Canvas color" #000000
@@ -14,12 +14,12 @@
 @var color ptBorder "Separator color" #1b1b1b
 @var color ptButton "Button background" #080808
 @var color ptButtonHover "Button hover background" #141414
-@var color ptFilterHeader "Filter header background" #080e12
-@var color ptFilterHeaderHover "Filter header hover background" #10171c
+@var color ptFilterHeader "Filter header background" #101010
+@var color ptFilterHeaderHover "Filter header hover background" #1c1c1c
 @var select ptFont "Font" {
-  "JetBrains Mono*": "\"PT JetBrains Mono\", monospace",
+  "Inter*": "\"PT Inter\", sans-serif",
+  "JetBrains Mono": "\"PT JetBrains Mono\", monospace",
   "Reddit Sans": "\"PT Reddit Sans\", sans-serif",
-  "Inter": "\"PT Inter\", sans-serif",
   "Reddit Mono": "\"PT Reddit Mono\", monospace"
 }
 @var range ptFontSize "Interface text size" [12, 10, 20, 1, "px"]
@@ -87,7 +87,7 @@
     --pt-orange-bg: #322519;
     --pt-orange-border: #614830;
     --pt-orange-hover: #423020;
-    --pt-font: var(--ptFont, "PT JetBrains Mono", "JetBrains Mono", Consolas, monospace);
+    --pt-font: var(--ptFont, "PT Inter", sans-serif);
     background-color: var(--pt-bg) !important;
     color: var(--pt-text);
     font-family: var(--pt-font) !important;
@@ -186,10 +186,13 @@
     border-radius: 0;
     box-shadow: none !important;
   }
-  /* Expanded filters sit inside these two columns. Clear their native opaque
-     backgrounds so they reveal the same translucent trade page backing as results. */
+  /* Keep the search columns clear around the expanded filter panes. */
   :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top) .search-bar > :is(.search-left, .search-right) {
     background: transparent !important;
+  }
+
+  :is(#trade, .trade__main).trade__main .resultset {
+    background-color: rgba(0, 0, 0, 0.55) !important;
   }
 
   /* Expanded filters live inside the search-left/search-right wrappers.
@@ -434,8 +437,15 @@
   body:has(.trade__main) .trade__navigation a > span {
     font-size: var(--ptFontSize, 12px);
   }
+  body:has(.trade__main) .trade__navigation a {
+    color: var(--pt-text);
+  }
   body:has(.trade__main) .trade__navigation li.active > a {
     background-color: var(--pt-orange-bg);
+  }
+  body:has(.trade__main) .trade__navigation :is(a:hover, a:focus-visible) {
+    background-color: var(--pt-orange-bg);
+    color: var(--pt-orange);
   }
   body:has(.trade__main) .trade__navigation {
     display: flex;
@@ -500,6 +510,7 @@
       }
       body:has(.trade__main .search-panel > .controls) .poe2-nav {
         margin-top: var(--pt-poe2-dock-height);
+        padding-inline: 0;
       }
       body:has(.trade__main .search-panel > .controls):has(.pt-poe2-trade-links) .poe2-nav__nav-section {
         display: none;
@@ -620,7 +631,6 @@
         inset: 0 0 auto;
         height: var(--pt-poe2-dock-height);
         background: var(--pt-panel-bg);
-        border-bottom: 1px solid var(--pt-border);
         pointer-events: none;
         z-index: 999;
       }
@@ -681,7 +691,34 @@
       }
       .trade__main .search-panel > .search-advanced > .controls { display: none; }
 
-      body:has(.trade__main .search-panel) .trade__navigation { anchor-name: --pt-poe2-trade-menu; }
+      body:has(.trade__main .search-panel) .trade__navigation {
+        anchor-name: --pt-poe2-trade-menu;
+        position: relative;
+        z-index: 1000;
+        background: transparent;
+        box-sizing: border-box;
+        flex: 0 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 1500px !important;
+        margin-inline: auto !important;
+      }
+      body:has(.trade__main .search-panel) .poe2-nav__breadcrumbs:has(.trade__navigation) {
+        background: transparent;
+        border-top-color: transparent;
+      }
+      body:has(.trade__main .search-panel) .poe2-nav:has(.trade__navigation) {
+        position: relative;
+        z-index: 1000;
+      }
+      .trade__main:has(.search-panel) .results:has(> .row-total > h3),
+      .trade__main .results:has(> .row-total > h3) > .resultset,
+      .trade__main .search-panel:has(> .controls .toggle-search-btn .chevron.collapsed) {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
       :is(#trade, .trade__main).trade__main:has(.search-panel) .results > .row-total:has(> h3) {
         position: absolute;
         position-anchor: --pt-poe2-trade-menu;
@@ -694,11 +731,11 @@
         justify-content: center;
         align-items: center;
         margin: 0;
-        padding: 0 120px 0 min(52%, calc(var(--ptFontSize, 12px) * 40));
+        padding: 0 min(38%, calc(var(--ptFontSize, 12px) * 40));
         background: transparent;
         box-sizing: border-box;
         pointer-events: none;
-        z-index: 2;
+        z-index: 1001;
       }
       .trade__main .results > .row-total > h3 {
         overflow: hidden;
@@ -715,10 +752,12 @@
   }
 
   :is(#trade, .trade__main) .filter-group {
-    background: transparent !important;
+    background: rgba(8, 8, 8, 0.78) !important;
     border: 0 !important;
     border-radius: 0;
     box-shadow: none !important;
+    outline: 1px solid rgba(255, 255, 255, 0.05);
+    outline-offset: -1px;
     margin-bottom: 2px !important;
   }
   :is(#trade, .trade__main) .filter-group-body,
@@ -739,13 +778,13 @@
   /* The live header wraps its toggle inside .filter > .input-group-btn.
      Keep the underline on the header itself so collapsed bodies stay zero-height. */
   :is(#trade, .trade__main) .filter-group > .filter-group-header {
-    background: var(--ptFilterHeader, #080e12) !important;
+    background: var(--ptFilterHeader, #101010) !important;
     border: 0 !important;
-    box-shadow: inset 0 -1px #18262e !important;
+    box-shadow: inset 0 -1px #1b1b1b !important;
   }
   :is(#trade, .trade__main) .filter-group > .filter-group-header:hover {
-    background: var(--ptFilterHeaderHover, #10171c) !important;
-    box-shadow: inset 0 -1px #25343d !important;
+    background: var(--ptFilterHeaderHover, #1c1c1c) !important;
+    box-shadow: inset 0 -1px #252525 !important;
   }
   :is(#trade, .trade__main) .filter-group > .filter-group-header > .filter {
     background: transparent !important;
@@ -762,8 +801,8 @@
   /* Add Stat Filter / Add Stat Group and other utility actions in the
      expanded pane get a quiet hover without changing toggle/remove icons. */
   :is(#trade, .trade__main) .search-advanced-pane button:not(.toggle-btn):not(.remove-btn):not(.search-btn):not(.clear-btn):not(.livesearch-btn):not(.toggle-search-btn):hover:not(:disabled) {
-    background-color: #10171c !important;
-    border-color: #2b414e !important;
+    background-color: var(--ptFilterHeaderHover, #1c1c1c) !important;
+    border-color: #252525 !important;
     color: var(--pt-text) !important;
   }
 
@@ -819,6 +858,17 @@
     border-color: var(--pt-border) !important;
     border-radius: 2px;
     color: var(--pt-text) !important;
+  }
+  :is(#trade, .trade__main) .search-advanced-pane .multiselect:has(input[placeholder="+ Add Stat Filter"]) .multiselect__tags {
+    background: #211912 !important;
+    border-color: #3a2c20 !important;
+  }
+  :is(#trade, .trade__main) .search-advanced-pane .multiselect:has(input[placeholder="+ Add Stat Filter"]):is(:hover, :focus-within) .multiselect__tags {
+    background: var(--pt-orange-bg) !important;
+  }
+  :is(#trade, .trade__main) :is(.search-panel, :where(.trade__main) .top)
+    .search-advanced-pane .multiselect input[placeholder="+ Add Stat Filter"] {
+    background: transparent !important;
   }
   :is(#trade, .trade__main) .multiselect__input,
   :is(#trade, .trade__main) .multiselect__single {
@@ -987,6 +1037,15 @@
     border-bottom: 1px solid var(--pt-border) !important;
     border-radius: 0;
     margin-bottom: 6px;
+  }
+  :is(#trade, .trade__main).trade__main .resultset > div.row[data-id] {
+    margin-bottom: 0;
+    border-bottom-color: transparent !important;
+    outline: 1px solid rgba(255, 255, 255, 0.07);
+    outline-offset: -1px;
+  }
+  .trade__main .resultset > div.row[data-id] hr.item-popup__separator:not([name="explicit"]):not(:has(+ .item-mod--explicit)) {
+    visibility: hidden !important;
   }
   :is(#trade, .trade__main) .resultset > div.row[data-id]:hover,
   :is(#trade, .trade__main) .resultset > div.row[data-id]:focus-within {
